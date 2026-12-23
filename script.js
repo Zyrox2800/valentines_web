@@ -1,5 +1,5 @@
 // ==================== DEBUG MODE ====================
-const DEBUG = true;
+const DEBUG = new URLSearchParams(location.search).get('debug') === '1';
 
 let debugPanel = null;
 let debugVisible = false;
@@ -94,104 +94,14 @@ let babyPictures = [];
 let dateSelections = { vibe: null, fuel: null, style: null };
 
 // ==================== Initialize Baby Pictures ====================
-for (let i = 1; i <= 8; i++) {
-    babyPictures.push({
-        src: `assets/baby${i}.jpeg`,
-        caption: `Baby Bawin #${i}`
-    });
+babyPictures = questionsPlaceholder();
+function questionsPlaceholder() {
+    const cfg = window.VALENTINE_CONFIG;
+    return cfg.questions.map((_,i)=>({src:cfg.photos[i] || 'assets/heart.svg',caption:'Memory '+(i+1)}));
 }
 
 // ==================== Quiz Questions (8 total) ====================
-const questions = [
-    {
-        text: "What's my irrational fear?",
-        options: ["Nothing!", "Snakes and spiders", "Heights", "Never being loved by someone I love"],
-        correctIndex: 3,
-        feedbackPerOption: [
-            "We used to but we realised something.",
-            "I like animals...",
-            "Buddy. I am 6ft btw.",
-            "Yes, good job...🙃"
-        ]
-    },
-    {
-        text: "What is my love language?",
-        options: ["Love letters", "Being nice", "Gifts", "Physical touch"],
-        correctIndex: 3,
-        feedbackPerOption: [
-            "No, we never got one before yk.",
-            "Not a love language, its a gesture",
-            "We love gifts, but not my love language.",
-            "Yes. Touch me. 🫢"
-        ]
-    },
-    {
-        text: "What's my favourite word/phrase?",
-        options: ["I love you", "Uhhhh...", "Interesting", "Literally"],
-        correctIndex: 2,
-        feedbackPerOption: [
-            "No, but I don't mind you saying that 🙄",
-            "We do say that but not a lot.",
-            "Yeah its obvious. Interestinggg...",
-            "Literally. I have never said that iml."
-        ]
-    },
-    {
-        text: "What do I like most about you?",
-        options: ["Your incredible sense of style", "How smart you are", "Your emotional depth", "Your adventurous, fearless spirit"],
-        correctIndex: 2,
-        feedbackPerOption: [
-            "We know youra fashionista, but not what we love most",
-            "Seriously. 😔",
-            "Yeah, your emotional depth is what drew me in.",
-            "We love an adventure, but not the main event"
-        ]
-    },
-    {
-        text: "What kind of energy do I give off most?",
-        options: ["Intellectual", "Crazy", "Nonchalance", "Inspiring"],
-        correctIndex: 2,
-        feedbackPerOption: [
-            "Relatively I am not even smart. 🤔",
-            "Your the only autistic one here. 🙄",
-            "Yes. As you can see. 🦁",
-            "Am I actually inspiring? 🥶"
-        ]
-    },
-    {
-        text: "What's the #1 way to cheer me up instantly?",
-        options: ["Stories and jokes", "Call me", "Hugs and kisses", "Food and snacks"],
-        correctIndex: 2,
-        feedbackPerOption: [
-            "Ngl they do help. But not my #1",
-            "DON'T CALL ME. yet.",
-            "We like physical touch. Idm hugs 😝",
-            "Wow fatty. We still love food tho."
-        ]
-    },
-    {
-        text: "What do I value the most in a person?",
-        options: ["Honesty", "Humor", "Loyalty", "Ambition"],
-        correctIndex: 2,
-        feedbackPerOption: [
-            "Honesty is important...I think 🙃",
-            "Humor is a huge plus, but there's something deeper.",
-            "Loyalty means the world to me.",
-            "Ambition is great, but not first."
-        ]
-    },
-    {
-        text: "What is something small that means a lot to me?",
-        options: ["Quality Time", "Compliments", "Surprises", "Remembering Details"],
-        correctIndex: 0,
-        feedbackPerOption: [
-            "Yes. Lets hang out. 🫢",
-            "We can't take them yet...",
-            "No..just say the surprise pls.",
-            "Like ig its nice, but even I forget 😬"
-        ]
-    }
-];
+const questions = window.VALENTINE_CONFIG.questions;
 
 // ==================== FULL SCREEN UTILITIES ====================
 function isFullScreen() {
@@ -645,97 +555,20 @@ function startPivotAnimation() {
 
 // ==================== FINAL ASK - CLEAN BUTTONS + DIALOGUE ====================
 function initFinalAsk() {
-    let noClickCount = 0;
-    const noButtonTexts = ["No", "No", "No", "No", "No"]; // stays "No"
-    const hintTexts = [
-        "I dare you to click 'No'",
-        "Are you sure?",
-        "Really?",
-        "I know you want me.",
-        "Try again",
-        "Last chance...",
-        "Please?"
-    ];
-
-    const yesBtnEl = document.getElementById('yes-btn');
-    const noBtnEl = document.getElementById('no-btn');
+    const yes = document.getElementById('yes-btn');
+    const no = document.getElementById('no-btn');
     const dialogue = document.getElementById('final-dialogue');
-    const noTextEl = document.getElementById('no-text');
-
-    // Reset UI
-    if (noTextEl) noTextEl.textContent = "No";
-    if (dialogue) {
-        dialogue.textContent = hintTexts[0];
-        dialogue.style.display = 'block';
-    }
-    const yesCircle = yesBtnEl?.querySelector('.yes-circle');
-    const noCircle = noBtnEl?.querySelector('.no-circle');
-    if (yesCircle) yesCircle.style.transform = 'scale(1)';
-    if (noCircle) noCircle.style.transform = 'scale(1)';
-    yesBtnEl.style.display = 'flex';
-    noBtnEl.style.display = 'flex';
-    noBtnEl.disabled = false;
-
-    // Remove old listeners
-    const newYesBtn = yesBtnEl.cloneNode(true);
-    const newNoBtn = noBtnEl.cloneNode(true);
-    yesBtnEl.parentNode.replaceChild(newYesBtn, yesBtnEl);
-    noBtnEl.parentNode.replaceChild(newNoBtn, noBtnEl);
-
-    const currentYesBtn = document.getElementById('yes-btn');
-    const currentNoBtn = document.getElementById('no-btn');
-
-    // Yes button: immediate victory
-    currentYesBtn.onclick = () => {
-        playSound('success');
-        if (DEBUG) console.log('YES clicked → Victory');
-        updateDebugPanel('YES clicked → Victory');
-        showScreen(5);
+    dialogue.textContent = 'Choose whichever feels right to you.';
+    dialogue.style.display = 'block';
+    dialogue.setAttribute('aria-live','polite');
+    yes.onclick = () => { playSound('success'); showScreen(5); };
+    no.onclick = () => {
+        dialogue.textContent = 'Thank you for being honest. No pressure, and have a lovely day!';
+        yes.disabled = true;
+        no.disabled = true;
     };
-
-    // No button click handler
-    currentNoBtn.onclick = function () {
-        if (noClickCount >= 5) return;
-
-        playSound('click');
-        noClickCount++;
-
-        if (noClickCount < 5) {
-            // Update No button text (remains "No")
-            const noText = currentNoBtn.querySelector('#no-text');
-            if (noText) noText.textContent = noButtonTexts[noClickCount];
-            
-            // Update dialogue box
-            if (dialogue) dialogue.textContent = hintTexts[noClickCount];
-
-            // Enlarge Yes, shrink No
-            const yesCircle = currentYesBtn.querySelector('.yes-circle');
-            const noCircle = currentNoBtn.querySelector('.no-circle');
-            if (yesCircle) yesCircle.style.transform = `scale(${1 + noClickCount * 0.15})`;
-            if (noCircle) noCircle.style.transform = `scale(${1 - noClickCount * 0.1})`;
-        }
-
-        if (noClickCount === 5) {
-            // Transform No button into Yes
-            currentNoBtn.innerHTML = `
-                <div class="yes-circle">
-                    <span>YES</span>
-                </div>
-            `;
-            // Hide original Yes button
-            currentYesBtn.style.display = 'none';
-            // Update dialogue to final message
-            if (dialogue) dialogue.textContent = hintTexts[6]; // "You said YES! 💝"
-
-            // Transformed button acts as Yes
-            currentNoBtn.onclick = () => {
-                playSound('success');
-                if (DEBUG) console.log('Transformed YES clicked → Victory');
-                updateDebugPanel('Transformed YES → Victory');
-                showScreen(5);
-            };
-        }
-    };
+    yes.disabled = false;
+    no.disabled = false;
 }
 
 // ==================== VICTORY SCREEN ====================
@@ -766,7 +599,7 @@ function loadBabyCollage() {
     babyPictures.forEach(pic => {
         const img = document.createElement('img');
         img.src = pic.src;
-        img.alt = "Baby Bawin";
+        img.alt = pic.caption;
         img.onerror = () => {
             img.style.opacity = '0.3';
             img.style.border = '3px dashed #ffd6e7';
@@ -1005,93 +838,23 @@ function initEventListeners() {
     }
 }
 
-// ==================== SCROLL PREVENTION ====================
-function preventScroll(e) {
-    if (e.type === 'keydown') {
-        if ([32, 37, 38, 39, 40].includes(e.keyCode)) e.preventDefault();
-    } else {
-        e.preventDefault();
-        e.stopPropagation();
-        return false;
-    }
-}
-
-// ==================== FULLSCREEN CHANGE HANDLER ====================
-function handleFullScreenChange() {
-    if (isFullScreen()) {
-        const proceedBtnText = document.querySelector('.proceed-btn span');
-        if (proceedBtnText) {
-            proceedBtnText.innerHTML = 'Perfect! Click to Begin <i class="fas fa-heart" style="margin-left: 8px;"></i>';
-        }
-    }
-}
-
 // ==================== INITIALIZATION ====================
 document.addEventListener('DOMContentLoaded', function () {
-    fullscreenWarning.classList.add('active');
-    fullscreenWarning.style.display = 'flex';
-    mainContainer.style.display = 'none';
-
+    const cfg = window.VALENTINE_CONFIG;
+    document.title = 'Do you really know ' + cfg.sender + '?';
+    document.querySelectorAll('.name-highlight').forEach(el => { el.textContent = cfg.sender + '?'; });
+    document.querySelectorAll('.her-name').forEach(el => { el.textContent = cfg.recipient; });
+    document.querySelectorAll('.signature-date').forEach(el => { el.textContent = cfg.sender + " | Valentine's Day"; });
+    document.querySelectorAll('[data-sender]').forEach(el => { el.textContent = cfg.sender; });
+    document.getElementById('question-count').textContent = questions.length;
     initEventListeners();
-
-    babyPictures.forEach(pic => {
-        const img = new Image();
-        img.src = pic.src;
+    document.getElementById('optional-fullscreen').addEventListener('click', async () => {
+        try { if (document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen(); } catch { /* normal mode remains available */ }
     });
-
-    // Set her name to ONESHA
-    document.querySelectorAll('.her-name').forEach(el => {
-        el.textContent = 'Onesha';
-    });
-
-    document.body.style.overflow = 'hidden';
-    document.addEventListener('wheel', preventScroll, { passive: false });
-    document.addEventListener('touchmove', preventScroll, { passive: false });
-    document.addEventListener('keydown', preventScroll);
-    document.addEventListener('contextmenu', e => e.preventDefault());
-
-    setTimeout(() => {
-        if (isFullScreen()) {
-            const proceedBtnText = document.querySelector('.proceed-btn span');
-            if (proceedBtnText) {
-                proceedBtnText.innerHTML = 'Perfect! Click to Begin <i class="fas fa-heart" style="margin-left: 8px;"></i>';
-            }
-        }
-    }, 1000);
-
     window.addEventListener('resize', handleResize);
     setTimeout(handleResize, 500);
-
     createDebugPanel();
-
-    document.addEventListener('keydown', (e) => {
-        if (e.ctrlKey && e.shiftKey && e.key === 'D') {
-            e.preventDefault();
-            toggleDebugPanel();
-        }
+    if (DEBUG) document.addEventListener('keydown', e => {
+        if (e.ctrlKey && e.shiftKey && e.key === 'D') { e.preventDefault(); toggleDebugPanel(); }
     });
 });
-
-document.addEventListener('keydown', (e) => {
-    if (e.key === 'F11') {
-        e.preventDefault();
-        requestFullScreen();
-        setTimeout(() => {
-            if (isFullScreen()) {
-                const proceedBtnText = document.querySelector('.proceed-btn span');
-                if (proceedBtnText) {
-                    proceedBtnText.innerHTML = 'Perfect! Click to Begin <i class="fas fa-heart" style="margin-left: 8px;"></i>';
-                }
-            }
-        }, 500);
-    }
-    if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
-        e.preventDefault();
-        requestFullScreen();
-    }
-});
-
-document.addEventListener('fullscreenchange', handleFullScreenChange);
-document.addEventListener('webkitfullscreenchange', handleFullScreenChange);
-document.addEventListener('mozfullscreenchange', handleFullScreenChange);
-document.addEventListener('MSFullscreenChange', handleFullScreenChange);
