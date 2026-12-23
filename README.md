@@ -1,5 +1,7 @@
 # Valentine's Interactive Website
 
+[![Website checks](https://github.com/Zyrox2800/valentines_web/actions/workflows/checks.yml/badge.svg)](https://github.com/Zyrox2800/valentines_web/actions/workflows/checks.yml)
+
 An eight-stage browser experience featuring a quiz, animated reveal, optional memory photos, date planner and final message. Built with vanilla HTML, CSS and JavaScript; no build step or backend required.
 
 ## Run locally
