@@ -1094,3 +1094,22 @@ h1 { font-size: 3rem; color: #333; margin-bottom: 15px; font-weight: 700; line-h
 #debug-panel button:hover {
     background: #ff2a5d;
 }
+
+/* Accessibility and small-screen improvements */
+#optional-fullscreen { border: 1px solid #ff6b9d; border-radius: 20px; padding: 12px 20px; background: white; color: #a32048; cursor: pointer; }
+button:focus-visible, [tabindex]:focus-visible { outline: 3px solid #6a2250; outline-offset: 4px; }
+button:disabled { opacity: .65; cursor: default; }
+.screen.active { overflow-y: auto !important; }
+@media (max-width: 600px), (max-height: 650px) {
+ body { padding: 8px; }
+ .container { height: 96dvh; max-height: 96dvh; }
+ .screen { padding: 16px !important; }
+ .warning-card { padding: 16px; gap: 12px; }
+ .warning-text h2 { font-size: 1.8rem; }
+ .warning-icon { width: 64px; height: 64px; }
+ .options-container { min-height: 0; max-height: none; }
+ .final-buttons { gap: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+ *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
